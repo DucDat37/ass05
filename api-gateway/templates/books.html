@@ -33,7 +33,10 @@
     <h2>Book List</h2>
     <ul>
         {% for book in books %}
-            <li>{{ book.title }} - {{ book.price }}</li>
+            <li>
+              <a href="/book/{{ book.id }}/">{{ book.title }}</a>
+              — {{ book.price }}
+            </li>
         {% empty %}
             <li>No books.</li>
         {% endfor %}

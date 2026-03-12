@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Details • BookStore System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50: "#FFFBF5", 100: "#FFF3E4", 200: "#FFE6C8" },
+              brand: { 500: "#F59E0B", 600: "#D97706" },
+            },
+            boxShadow: { soft: "0 18px 60px rgba(15, 23, 42, 0.10)" },
+          },
+        },
+      };
+    </script>
+    <style>
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-beige-50 via-beige-100 to-white text-slate-900">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 border-b border-slate-900/5 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <a href="/homepage/" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-amber-600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M7.5 6.5h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M7.5 9.25h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-base sm:text-lg">BookStore</span>
+        </a>
+
+        <nav class="hidden items-center gap-1 md:flex">
+          <a href="/homepage/" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white">Home</a>
+          <a href="/homepage/#featured" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Books</a>
+          <a href="/cart/{{ customer_id|default:0 }}/" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Cart</a>
+          <a href="/orders/{{ customer_id|default:0 }}/" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Orders</a>
+          <a href="/homepage/#profile" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Profile</a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+          <a
+            href="/cart/{{ customer_id|default:0 }}/"
+            class="relative inline-flex items-center justify-center rounded-xl bg-white p-2 shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md"
+            aria-label="Cart"
+            title="Cart"
+          >
+            <span class="text-lg">🛒</span>
+            <span id="cartBadge" class="hidden"></span>
+          </a>
+          <div class="hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:flex">
+            <span class="text-slate-500">👤</span>
+            <span class="max-w-[180px] truncate">{{ identifier }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 pt-8">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Book Details</p>
+
+      <!-- Main product section -->
+      <section class="mt-3 rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Left: cover -->
+          <div class="lg:col-span-5">
+            <div class="overflow-hidden rounded-3xl bg-slate-100 ring-1 ring-slate-900/5">
+              <img id="coverImg" src="https://picsum.photos/seed/book{{ book_id }}/900/1200" alt="Book cover" class="h-[360px] w-full object-cover sm:h-[520px]" />
+            </div>
+          </div>
+
+          <!-- Right: info -->
+          <div class="lg:col-span-7">
+            <div class="flex flex-col gap-4">
+              <div>
+                <h1 id="title" class="text-2xl font-semibold tracking-tight sm:text-3xl">Loading…</h1>
+                <p class="mt-2 text-sm text-slate-600">
+                  by <span id="author" class="font-semibold text-slate-900">—</span>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="categoryPill" class="rounded-full bg-beige-200/70 px-3 py-1 text-xs font-semibold text-slate-800">—</span>
+                <span id="publisherPill" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Publisher: —</span>
+                <span id="stockPill" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Stock: —</span>
+              </div>
+
+              <div class="flex items-end justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Price</p>
+                  <p id="price" class="mt-1 text-2xl font-semibold text-slate-900">—</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-xs font-semibold text-slate-500">Average rating</p>
+                  <div id="avgStars" class="mt-1 flex items-center justify-end gap-1 text-amber-500">
+                    <span class="text-slate-300">★</span><span class="text-slate-300">★</span><span class="text-slate-300">★</span><span class="text-slate-300">★</span><span class="text-slate-300">★</span>
+                  </div>
+                  <p id="reviewCount" class="mt-1 text-xs text-slate-500">0 reviews</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  id="addToCartBtn"
+                  class="inline-flex items-center justify-center rounded-2xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md disabled:opacity-50"
+                >
+                  Add to Cart
+                </button>
+                <button
+                  id="buyNowBtn"
+                  class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md disabled:opacity-50"
+                >
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Description -->
+      <section class="mt-6 rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
+        <h2 class="text-lg font-semibold">Description</h2>
+        <p id="description" class="mt-3 text-sm leading-relaxed text-slate-700">
+          Loading description…
+        </p>
+      </section>
+
+      <!-- Reviews -->
+      <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Community</p>
+                <h2 class="mt-1 text-lg font-semibold">Customer Reviews</h2>
+              </div>
+              <button id="refreshReviewsBtn" class="text-sm font-semibold text-amber-700 transition hover:underline">Refresh</button>
+            </div>
+            <div id="reviewsBox" class="mt-4 space-y-3"></div>
+            <div id="noReviews" class="mt-4 hidden rounded-3xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-700">
+              No reviews yet. Be the first to review this book.
+            </div>
+          </div>
+        </div>
+
+        <!-- Write review -->
+        <div class="lg:col-span-5">
+          <div class="sticky top-24 rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-8">
+            <h2 class="text-lg font-semibold">Write a review</h2>
+            <p class="mt-2 text-sm text-slate-600">Share your experience with other customers.</p>
+
+            <div class="mt-5 space-y-4">
+              <div>
+                <p class="text-sm font-medium text-slate-700">Rating</p>
+                <div id="ratingPicker" class="mt-2 flex items-center gap-1 text-2xl">
+                  <button class="rate-star text-slate-300 transition hover:text-amber-500" data-value="1" aria-label="1 star">★</button>
+                  <button class="rate-star text-slate-300 transition hover:text-amber-500" data-value="2" aria-label="2 stars">★</button>
+                  <button class="rate-star text-slate-300 transition hover:text-amber-500" data-value="3" aria-label="3 stars">★</button>
+                  <button class="rate-star text-slate-300 transition hover:text-amber-500" data-value="4" aria-label="4 stars">★</button>
+                  <button class="rate-star text-slate-300 transition hover:text-amber-500" data-value="5" aria-label="5 stars">★</button>
+                </div>
+                <p id="ratingLabel" class="mt-2 text-xs font-semibold text-slate-600">Selected: 5</p>
+              </div>
+
+              <div>
+                <label class="text-sm font-medium text-slate-700">Comment</label>
+                <textarea
+                  id="commentInput"
+                  rows="4"
+                  placeholder="Great book! Highly recommended…"
+                  class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
+                ></textarea>
+              </div>
+
+              <button
+                id="submitReviewBtn"
+                class="inline-flex w-full items-center justify-center rounded-2xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md disabled:opacity-50"
+              >
+                Submit Review
+              </button>
+
+              <p class="text-xs text-slate-500">
+                Requires a customer account. customer_id:
+                <span class="font-mono text-[11px]">{{ customer_id|default:"null" }}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+    <script>
+      const customerId = Number("{{ customer_id|default:0 }}");
+      const bookId = Number("{{ book_id }}");
+
+      const toast = document.getElementById("toast");
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 1700);
+      }
+      function money(n) {
+        const num = Number(n || 0);
+        return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      async function readError(resp) {
+        const ct = resp.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const j = await resp.json().catch(() => null);
+          if (j && typeof j === "object") return j.detail || j.message || JSON.stringify(j);
+        }
+        const t = await resp.text().catch(() => "");
+        return t ? t.slice(0, 200) : "Unknown error";
+      }
+
+      function setBadge(count) {
+        const b = document.getElementById("cartBadge");
+        if (!b) return;
+        if (count > 0) {
+          b.className =
+            "absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-600 px-1.5 text-[11px] font-bold text-white";
+          b.textContent = String(count);
+        } else {
+          b.className = "hidden";
+          b.textContent = "";
+        }
+      }
+
+      async function refreshCartBadge() {
+        if (!customerId) return;
+        const resp = await fetch(`/api/cart/carts/${customerId}/`);
+        if (!resp.ok) return;
+        const c = await resp.json().catch(() => null);
+        const items = Array.isArray(c?.items) ? c.items : [];
+        const count = items.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+        setBadge(count);
+      }
+
+      async function ensureCartId() {
+        const getResp = await fetch(`/api/cart/carts/${customerId}/`);
+        if (getResp.ok) {
+          const data = await getResp.json();
+          return data.id;
+        }
+        const createResp = await fetch(`/api/cart/carts/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_id: customerId }),
+        });
+        if (!createResp.ok) throw new Error(await readError(createResp));
+        const created = await createResp.json();
+        return created.id;
+      }
+
+      // Book
+      async function loadBook() {
+        const resp = await fetch(`/api/book/books/${bookId}/`);
+        if (!resp.ok) throw new Error(await readError(resp));
+        const b = await resp.json();
+        document.getElementById("title").textContent = b.title || `Book #${bookId}`;
+        document.getElementById("author").textContent = b.author || "Unknown";
+        document.getElementById("categoryPill").textContent = b.category || "OTHER";
+        document.getElementById("publisherPill").textContent = `Publisher: ${b.publisher?.name || "—"}`;
+        document.getElementById("price").textContent = money(b.price);
+        document.getElementById("stockPill").textContent = `Stock: ${b.stock ?? 0}`;
+        const desc = `A great read for fans of ${b.category || "books"}. This is a demo description generated by the gateway UI.`;
+        document.getElementById("description").textContent = desc;
+      }
+
+      // Reviews
+      function stars(n) {
+        const k = Math.max(0, Math.min(5, Number(n || 0)));
+        return Array.from({ length: 5 })
+          .map((_, i) => (i < k ? "★" : "☆"))
+          .join("");
+      }
+
+      function reviewCard(r) {
+        const name = `Customer #${r.customer_id}`;
+        const date = r.created_at ? new Date(r.created_at).toLocaleString() : "";
+        return `
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold">${name}</p>
+                <p class="mt-1 text-sm text-amber-500">${stars(r.rating)}</p>
+              </div>
+              <p class="text-xs text-slate-500">${date}</p>
+            </div>
+            <p class="mt-3 text-sm text-slate-700">${(r.comment || "").replaceAll("<", "&lt;")}</p>
+          </div>
+        `;
+      }
+
+      function renderAvg(reviews) {
+        const n = reviews.length;
+        document.getElementById("reviewCount").textContent = `${n} review${n === 1 ? "" : "s"}`;
+        const avg = n ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / n : 0;
+        const rounded = Math.round(avg);
+        const el = document.getElementById("avgStars");
+        el.innerHTML = "";
+        for (let i = 1; i <= 5; i++) {
+          const span = document.createElement("span");
+          span.textContent = "★";
+          span.className = i <= rounded ? "text-amber-500" : "text-slate-300";
+          el.appendChild(span);
+        }
+      }
+
+      async function loadReviews() {
+        const resp = await fetch(`/api/comment-rating/reviews/book/${bookId}/`);
+        if (!resp.ok) throw new Error(await readError(resp));
+        const reviews = await resp.json();
+        const box = document.getElementById("reviewsBox");
+        const empty = document.getElementById("noReviews");
+        box.innerHTML = "";
+        if (!Array.isArray(reviews) || !reviews.length) {
+          empty.classList.remove("hidden");
+          renderAvg([]);
+          return [];
+        }
+        empty.classList.add("hidden");
+        box.innerHTML = reviews.map(reviewCard).join("");
+        renderAvg(reviews);
+        return reviews;
+      }
+
+      // Write review
+      let selectedRating = 5;
+      const ratingLabel = document.getElementById("ratingLabel");
+      function renderRatingPicker() {
+        ratingLabel.textContent = `Selected: ${selectedRating}`;
+        document.querySelectorAll(".rate-star").forEach((b) => {
+          const v = Number(b.dataset.value);
+          b.classList.toggle("text-amber-500", v <= selectedRating);
+          b.classList.toggle("text-slate-300", v > selectedRating);
+        });
+      }
+      document.querySelectorAll(".rate-star").forEach((b) =>
+        b.addEventListener("click", () => {
+          selectedRating = Number(b.dataset.value);
+          renderRatingPicker();
+        })
+      );
+      renderRatingPicker();
+
+      document.getElementById("refreshReviewsBtn").addEventListener("click", () => loadReviews().catch((e) => showToast(e.message || "Failed")));
+
+      document.getElementById("submitReviewBtn").addEventListener("click", async () => {
+        if (!customerId) {
+          showToast("Please login as Customer to review.");
+          return;
+        }
+        const btn = document.getElementById("submitReviewBtn");
+        btn.disabled = true;
+        try {
+          const comment = document.getElementById("commentInput").value.trim();
+          const resp = await fetch(`/api/comment-rating/reviews/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ customer_id: customerId, book_id: bookId, rating: selectedRating, comment }),
+          });
+          if (!resp.ok) throw new Error(await readError(resp));
+          document.getElementById("commentInput").value = "";
+          showToast("Review submitted");
+          await loadReviews();
+        } catch (e) {
+          showToast(e?.message ? e.message : "Submit failed");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Add to cart / buy now
+      document.getElementById("addToCartBtn").addEventListener("click", async () => {
+        if (!customerId) {
+          showToast("Please login as Customer to add to cart.");
+          return;
+        }
+        const btn = document.getElementById("addToCartBtn");
+        btn.disabled = true;
+        try {
+          const cartId = await ensureCartId();
+          const resp = await fetch(`/api/cart/cart-items/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cart: cartId, book_id: bookId, quantity: 1 }),
+          });
+          if (!resp.ok) throw new Error(await readError(resp));
+          showToast("Book added to cart");
+          await refreshCartBadge();
+        } catch (e) {
+          showToast(e?.message ? e.message : "Add to cart failed");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("buyNowBtn").addEventListener("click", async () => {
+        if (!customerId) {
+          showToast("Please login as Customer.");
+          return;
+        }
+        // simple flow: add to cart then go to cart
+        try {
+          document.getElementById("addToCartBtn").click();
+        } catch {}
+        setTimeout(() => (window.location.href = `/cart/${customerId}/`), 350);
+      });
+
+      Promise.all([loadBook(), loadReviews(), refreshCartBadge()]).catch((e) => showToast(e?.message ? e.message : "Load failed"));
+    </script>
+  </body>
+</html>
+
