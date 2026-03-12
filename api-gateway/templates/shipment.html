@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shipment • BookStore System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50: "#FFFBF5", 100: "#FFF3E4", 200: "#FFE6C8" },
+              brand: { 500: "#F59E0B", 600: "#D97706" },
+            },
+            boxShadow: { soft: "0 18px 60px rgba(15, 23, 42, 0.10)" },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-beige-50 via-beige-100 to-white text-slate-900">
+    <header class="sticky top-0 z-30 border-b border-slate-900/5 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <a href="/homepage/" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-amber-600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M7.5 6.5h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M7.5 9.25h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-base sm:text-lg">BookStore</span>
+        </a>
+        <div class="ml-auto hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:flex">
+          <span class="text-slate-500">👤</span>
+          <span class="max-w-[180px] truncate">{{ identifier }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 pt-8">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Step 3</p>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Shipment</h1>
+          <p class="mt-2 text-sm text-slate-600">Order #{{ order_id }}</p>
+        </div>
+        <a
+          href="/payment/{{ customer_id }}/{{ order_id }}/"
+          class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          Back to Payment
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section class="lg:col-span-7">
+          <div class="rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur">
+            <p class="text-sm font-semibold">Shipping details</p>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Carrier</span>
+                <input id="carrier" value="VNPost" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+              </label>
+              <label class="block">
+                <span class="text-sm font-medium text-slate-700">Tracking number</span>
+                <input id="tracking" placeholder="Auto-generated if empty" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+              </label>
+            </div>
+
+            <div class="mt-6 rounded-2xl bg-beige-200/60 p-4 text-sm text-slate-700">
+              This creates a Shipment record and marks it READY (simulated).
+            </div>
+          </div>
+        </section>
+
+        <aside class="lg:col-span-5">
+          <div class="sticky top-24 rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur">
+            <p class="text-sm font-semibold">Shipment status</p>
+            <div class="mt-4 space-y-3 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Status</span>
+                <span id="shipStatus" class="font-semibold text-slate-900">PENDING</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Shipment ID</span>
+                <span id="shipmentId" class="font-semibold text-slate-900">—</span>
+              </div>
+            </div>
+
+            <button
+              id="shipBtn"
+              class="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md disabled:opacity-50"
+            >
+              Create Shipment
+            </button>
+            <p class="mt-3 text-xs text-slate-500">After shipment is created, cart is cleared and you’ll see order success.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+    <script>
+      const customerId = Number("{{ customer_id }}");
+      const orderId = Number("{{ order_id }}");
+      const toast = document.getElementById("toast");
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 1700);
+      }
+      async function readError(resp) {
+        const ct = resp.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const j = await resp.json().catch(() => null);
+          if (j && typeof j === "object") return j.detail || j.message || JSON.stringify(j);
+        }
+        const t = await resp.text().catch(() => "");
+        return t ? t.slice(0, 200) : "Unknown error";
+      }
+
+      async function createShipment(payload) {
+        const resp = await fetch(`/api/shipping/shipments/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) throw new Error(await readError(resp));
+        return await resp.json();
+      }
+
+      async function markShipmentReady(id) {
+        const resp = await fetch(`/api/shipping/shipments/${id}/`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "READY" }),
+        });
+        if (!resp.ok) throw new Error(await readError(resp));
+        return await resp.json();
+      }
+
+      async function setOrderShipped(totalAmount) {
+        await fetch(`/api/order/orders/${orderId}/`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_id: customerId, status: "SHIPPED", total_amount: totalAmount }),
+        }).catch(() => null);
+      }
+
+      async function clearCart() {
+        const resp = await fetch(`/api/cart/carts/${customerId}/clear/`, { method: "DELETE" });
+        if (!resp.ok && resp.status !== 204) throw new Error(await readError(resp));
+      }
+
+      document.getElementById("shipBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("shipBtn");
+        btn.disabled = true;
+        try {
+          const carrier = document.getElementById("carrier").value.trim();
+          let tracking = document.getElementById("tracking").value.trim();
+          if (!tracking) tracking = `TRK-${Date.now()}`;
+
+          // resolve order total for best-effort status update
+          const oResp = await fetch(`/api/order/orders/${orderId}/`);
+          const order = oResp.ok ? await oResp.json().catch(() => null) : null;
+          const total = Number(order?.total_amount || 0);
+
+          showToast("Creating shipment…");
+          const s = await createShipment({ order_id: orderId, carrier, tracking_number: tracking, status: "PENDING" });
+          document.getElementById("shipmentId").textContent = s.id || "—";
+          const ok = await markShipmentReady(s.id);
+          document.getElementById("shipStatus").textContent = ok.status || "READY";
+          await setOrderShipped(total);
+          await clearCart();
+          window.location.href = `/order-success/${orderId}/`;
+        } catch (e) {
+          showToast(e?.message ? e.message : "Shipment failed");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homepage • BookStore System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: {
+                50: "#FFFBF5",
+                100: "#FFF3E4",
+                200: "#FFE6C8",
+              },
+              brand: {
+                500: "#F59E0B",
+                600: "#D97706",
+              },
+            },
+            boxShadow: {
+              soft: "0 18px 60px rgba(15, 23, 42, 0.10)",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-beige-50 via-beige-100 to-white text-slate-900">
+    <header class="sticky top-0 z-30 border-b border-slate-900/5 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <a href="/homepage/" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-amber-600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M7.5 6.5h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M7.5 9.25h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-base sm:text-lg">BookStore</span>
+        </a>
+
+        <nav class="hidden items-center gap-1 md:flex">
+          <a href="/homepage/" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white">Home</a>
+          <a href="#categories" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Categories</a>
+          <a href="#featured" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Books</a>
+          <a href="#best-sellers" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Best Sellers</a>
+          <a href="/cart/{{ customer_id|default:0 }}/" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Cart</a>
+          <a href="/orders/{{ customer_id|default:0 }}/" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Orders</a>
+          <a href="#profile" class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-white">Profile</a>
+        </nav>
+
+        <div class="ml-auto hidden flex-1 items-center justify-center px-6 md:flex">
+          <div class="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition focus-within:ring-4 focus-within:ring-amber-100">
+            <span class="text-slate-400">⌕</span>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search books, authors, categories…"
+              class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+            />
+            <button id="searchBtn" class="rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-600">
+              Search
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/cart/{{ customer_id|default:0 }}/"
+            class="relative inline-flex items-center justify-center rounded-xl bg-white p-2 shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md"
+            aria-label="Cart"
+            title="Cart"
+          >
+            <span class="text-lg">🛒</span>
+            {% if cart_count and cart_count > 0 %}
+            <span
+              id="cartBadge"
+              class="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-600 px-1.5 text-[11px] font-bold text-white"
+            >
+              {{ cart_count }}
+            </span>
+            {% else %}
+            <span id="cartBadge" class="hidden"></span>
+            {% endif %}
+          </a>
+
+          <div id="profile" class="hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:flex">
+            <span class="text-slate-500">👤</span>
+            <span class="max-w-[180px] truncate">{{ identifier }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 pt-8">
+      <!-- HERO -->
+      <section class="relative overflow-hidden rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-10">
+        <div class="pointer-events-none absolute inset-0">
+          <div class="absolute -left-16 -top-16 h-64 w-64 rounded-full bg-amber-300/25 blur-3xl"></div>
+          <div class="absolute -right-16 -top-10 h-64 w-64 rounded-full bg-orange-300/25 blur-3xl"></div>
+        </div>
+
+        <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Discover Your Next Favorite Book
+            </h1>
+            <p class="mt-3 text-sm text-slate-600 sm:text-base">
+              Explore thousands of books from top authors and publishers.
+            </p>
+
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+              <a href="#featured" class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800">
+                Browse Books
+              </a>
+              <a href="#best-sellers" class="inline-flex items-center justify-center rounded-2xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600">
+                View Best Sellers
+              </a>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Delivery</p>
+                <p class="mt-1 text-sm font-semibold">Fast & safe</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Payments</p>
+                <p class="mt-1 text-sm font-semibold">Multiple methods</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Support</p>
+                <p class="mt-1 text-sm font-semibold">24/7</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500">Returns</p>
+                <p class="mt-1 text-sm font-semibold">Easy</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="relative mx-auto max-w-sm">
+              <!-- Book illustration (SVG) -->
+              <div class="rounded-3xl bg-gradient-to-br from-amber-200/70 via-orange-100 to-white p-6 shadow-soft ring-1 ring-slate-900/5">
+                <svg viewBox="0 0 480 360" class="h-auto w-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#F59E0B" stop-opacity="0.9" />
+                      <stop offset="1" stop-color="#FB923C" stop-opacity="0.8" />
+                    </linearGradient>
+                    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#0F172A" stop-opacity="0.95" />
+                      <stop offset="1" stop-color="#334155" stop-opacity="0.9" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="34" y="70" rx="22" ry="22" width="160" height="220" fill="url(#g2)" />
+                  <rect x="56" y="92" rx="12" ry="12" width="116" height="28" fill="#FFFFFF" opacity="0.12" />
+                  <rect x="56" y="132" rx="12" ry="12" width="116" height="18" fill="#FFFFFF" opacity="0.10" />
+                  <rect x="56" y="158" rx="12" ry="12" width="92" height="18" fill="#FFFFFF" opacity="0.10" />
+                  <rect x="180" y="86" rx="24" ry="24" width="180" height="240" fill="url(#g1)" />
+                  <rect x="202" y="112" rx="12" ry="12" width="136" height="32" fill="#FFFFFF" opacity="0.22" />
+                  <rect x="202" y="156" rx="12" ry="12" width="136" height="18" fill="#FFFFFF" opacity="0.18" />
+                  <rect x="202" y="182" rx="12" ry="12" width="112" height="18" fill="#FFFFFF" opacity="0.18" />
+                  <rect x="324" y="64" rx="22" ry="22" width="122" height="240" fill="#FFFFFF" opacity="0.65" />
+                  <rect x="344" y="90" rx="10" ry="10" width="84" height="26" fill="#F59E0B" opacity="0.25" />
+                  <circle cx="390" cy="292" r="34" fill="#0EA5E9" opacity="0.18" />
+                  <circle cx="128" cy="56" r="24" fill="#0EA5E9" opacity="0.12" />
+                </svg>
+              </div>
+              <div class="mt-3 flex items-center justify-center gap-2 text-xs font-semibold text-slate-600">
+                <span class="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-900/5">Fiction</span>
+                <span class="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-900/5">Technology</span>
+                <span class="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-900/5">Children</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section id="categories" class="mt-10">
+        <div class="flex items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Browse</p>
+            <h2 class="mt-1 text-xl font-semibold">Browse Categories</h2>
+          </div>
+          <a href="#featured" class="text-sm font-semibold text-amber-700 transition hover:underline">Shop now</a>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {% for c in categories %}
+          <a
+            href="#featured"
+            class="group rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-1 hover:shadow-md"
+          >
+            <div class="flex items-center gap-3">
+              <div class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-beige-200/70 text-lg">
+                {{ c.icon }}
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">{{ c.key }}</p>
+                <p class="text-xs text-slate-500 transition group-hover:text-slate-600">Explore</p>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- FEATURED BOOKS -->
+      <section id="featured" class="mt-10">
+        <div class="flex items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Handpicked</p>
+            <h2 class="mt-1 text-xl font-semibold">Featured Books</h2>
+          </div>
+          <a href="/books/" class="text-sm font-semibold text-amber-700 transition hover:underline">View all</a>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {% for book in featured_books %}
+          <div class="group rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+            <div class="overflow-hidden rounded-2xl bg-slate-100">
+              <img
+                src="https://picsum.photos/seed/book{{ book.id }}/360/480"
+                alt="{{ book.title }}"
+                class="h-44 w-full object-cover transition duration-300 group-hover:scale-[1.03] sm:h-52"
+                loading="lazy"
+              />
+            </div>
+            <div class="mt-3 space-y-1">
+              <p class="line-clamp-2 text-sm font-semibold leading-snug">{{ book.title }}</p>
+              <p class="text-xs text-slate-600">{{ book.author }}</p>
+              <div class="flex items-center justify-between pt-1">
+                <p class="text-sm font-semibold text-slate-900">{{ book.price }}</p>
+                <div class="flex items-center gap-1 text-amber-500" aria-label="Rating">
+                  <span>★</span><span>★</span><span>★</span><span>★</span><span class="text-slate-300">★</span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-book-id="{{ book.id }}"
+              class="add-to-cart mt-3 inline-flex w-full items-center justify-center rounded-2xl bg-brand-500 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
+            >
+              Add to Cart
+            </button>
+          </div>
+          {% empty %}
+          <div class="col-span-2 rounded-3xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-700 sm:col-span-3 lg:col-span-4">
+            No books yet. Seed data or create books via API: <span class="font-mono text-xs">POST /api/book/books/</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- BEST SELLERS -->
+      <section id="best-sellers" class="mt-10">
+        <div class="flex items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Trending</p>
+            <h2 class="mt-1 text-xl font-semibold">Best Sellers</h2>
+          </div>
+          <a href="#featured" class="text-sm font-semibold text-amber-700 transition hover:underline">See more</a>
+        </div>
+
+        <div class="mt-4 flex gap-3 overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {% for book in best_sellers %}
+          <div class="min-w-[220px] flex-1 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:min-w-[260px]">
+            <div class="flex gap-3">
+              <img
+                src="https://picsum.photos/seed/best{{ book.id }}/180/240"
+                alt="{{ book.title }}"
+                class="h-24 w-16 rounded-2xl object-cover"
+                loading="lazy"
+              />
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold">{{ book.title }}</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900">{{ book.price }}</p>
+                <div class="mt-2 flex items-center gap-1 text-amber-500 text-sm">
+                  <span>★</span><span>★</span><span>★</span><span>★</span><span class="text-slate-300">★</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- RECOMMENDED -->
+      <section class="mt-10">
+        <div class="flex items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">For you</p>
+            <h2 class="mt-1 text-xl font-semibold">Recommended For You</h2>
+          </div>
+          <a href="#featured" class="text-sm font-semibold text-amber-700 transition hover:underline">Refresh</a>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {% for book in recommended_books %}
+          <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+            <img
+              src="https://picsum.photos/seed/reco{{ book.id }}/360/240"
+              alt="{{ book.title }}"
+              class="h-28 w-full rounded-2xl object-cover"
+              loading="lazy"
+            />
+            <p class="mt-3 line-clamp-2 text-sm font-semibold">{{ book.title }}</p>
+            <p class="mt-1 text-xs text-slate-600">{{ book.author }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="mt-12 rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-soft">
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          <div>
+            <p class="text-sm font-semibold">About</p>
+            <ul class="mt-3 space-y-2 text-sm text-white/70">
+              <li><a class="transition hover:text-white" href="#">Our story</a></li>
+              <li><a class="transition hover:text-white" href="#">Careers</a></li>
+              <li><a class="transition hover:text-white" href="#">Press</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Contact</p>
+            <ul class="mt-3 space-y-2 text-sm text-white/70">
+              <li><a class="transition hover:text-white" href="#">Email</a></li>
+              <li><a class="transition hover:text-white" href="#">Hotline</a></li>
+              <li><a class="transition hover:text-white" href="#">Stores</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Help Center</p>
+            <ul class="mt-3 space-y-2 text-sm text-white/70">
+              <li><a class="transition hover:text-white" href="#">Shipping</a></li>
+              <li><a class="transition hover:text-white" href="#">Returns</a></li>
+              <li><a class="transition hover:text-white" href="#">FAQs</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Privacy Policy</p>
+            <ul class="mt-3 space-y-2 text-sm text-white/70">
+              <li><a class="transition hover:text-white" href="#">Terms</a></li>
+              <li><a class="transition hover:text-white" href="#">Privacy</a></li>
+              <li><a class="transition hover:text-white" href="#">Cookies</a></li>
+            </ul>
+            <div class="mt-5 flex items-center gap-3 text-white/80">
+              <a href="#" class="transition hover:text-white" aria-label="Facebook">f</a>
+              <a href="#" class="transition hover:text-white" aria-label="Instagram">⌁</a>
+              <a href="#" class="transition hover:text-white" aria-label="Twitter">x</a>
+            </div>
+          </div>
+        </div>
+        <div class="mt-10 border-t border-white/10 pt-6 text-sm text-white/60">
+          © {{ now|default:"2026" }} BookStore System. All rights reserved.
+        </div>
+      </footer>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+    <script>
+      const toast = document.getElementById("toast");
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 1500);
+      }
+
+      async function readErrorBody(resp) {
+        const ct = resp.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const j = await resp.json().catch(() => null);
+          if (j && typeof j === "object") return j.detail || j.message || JSON.stringify(j);
+          return "Unknown error";
+        }
+        const t = await resp.text().catch(() => "");
+        return t ? t.slice(0, 180) : "Unknown error";
+      }
+
+      async function ensureCartId(customerId) {
+        const getResp = await fetch(`/api/cart/carts/${customerId}/`);
+        if (getResp.ok) {
+          const data = await getResp.json();
+          return data.id;
+        }
+        // create
+        const createResp = await fetch(`/api/cart/carts/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_id: customerId }),
+        });
+        if (!createResp.ok) {
+          const msg = await readErrorBody(createResp);
+          throw new Error(`Create cart failed (${createResp.status}): ${msg}`);
+        }
+        const created = await createResp.json();
+        return created.id;
+      }
+
+      function setCartBadge(count) {
+        const badge = document.getElementById("cartBadge");
+        if (!badge) return;
+        if (count > 0) {
+          badge.className =
+            "absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-600 px-1.5 text-[11px] font-bold text-white";
+          badge.textContent = String(count);
+        } else {
+          badge.className = "hidden";
+          badge.textContent = "";
+        }
+      }
+
+      document.querySelectorAll(".add-to-cart").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const customerId = Number("{{ customer_id|default:0 }}");
+          const bookId = Number(btn.dataset.bookId);
+          if (!customerId) {
+            showToast("Missing customer id. Please re-login.");
+            return;
+          }
+          btn.disabled = true;
+          btn.classList.add("opacity-70");
+          try {
+            const cartId = await ensureCartId(customerId);
+            if (!cartId) {
+              showToast("Cart service unavailable.");
+              return;
+            }
+            const addResp = await fetch(`/api/cart/cart-items/`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cart: cartId, book_id: bookId, quantity: 1 }),
+            });
+            if (!addResp.ok) {
+              const msg = await readErrorBody(addResp);
+              showToast(`Add to cart failed (${addResp.status}): ${msg}`);
+              return;
+            }
+            showToast("Added to cart");
+
+            // refresh badge count (best-effort)
+            const cartResp = await fetch(`/api/cart/carts/${customerId}/`);
+            if (cartResp.ok) {
+              const c = await cartResp.json();
+              const items = Array.isArray(c.items) ? c.items : [];
+              const count = items.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+              setCartBadge(count);
+            }
+          } catch (e) {
+            showToast(e?.message ? e.message : "Network error");
+          } finally {
+            btn.disabled = false;
+            btn.classList.remove("opacity-70");
+          }
+        });
+      });
+
+      // Search: simple client-side scroll highlight (demo)
+      document.getElementById("searchBtn")?.addEventListener("click", () => {
+        showToast("Search is UI-only on this page");
+      });
+    </script>
+  </body>
+</html>
+

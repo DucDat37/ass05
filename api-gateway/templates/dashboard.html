@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookstore Dashboard</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #f5f5f5;
+            color: #222;
+        }
+        h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.75rem;
+            color: #1a1a1a;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        section h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #555;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        li {
+            margin-bottom: 0.5rem;
+        }
+        a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .cart-form {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        .cart-form input {
+            width: 80px;
+            padding: 0.4rem 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .cart-form button {
+            padding: 0.4rem 0.75rem;
+            background: #0066cc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .cart-form button:hover {
+            background: #0052a3;
+        }
+        .api-note {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+        <div style="display:inline-flex; height:40px; width:40px; align-items:center; justify-content:center; border-radius:12px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.08); border:1px solid rgba(0,0,0,0.06);">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="#D97706" stroke-width="1.6"/>
+                <path d="M7.5 6.5h8.75" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M7.5 9.25h8.75" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div>
+            <h1 style="margin:0;">BookStore System</h1>
+            <div class="subtitle" style="margin:0;">Truy cập nhanh tất cả dịch vụ hệ thống</div>
+        </div>
+    </div>
+
+    <section>
+        <h2>Web giao diện (qua Gateway)</h2>
+        <ul>
+            <li><a href="{% url 'book_list' %}">📚 Danh sách sách</a></li>
+            <li>
+                <span>🛒 Giỏ hàng</span>
+                <form class="cart-form" method="get" id="cartForm">
+                    <label for="cid">Customer ID:</label>
+                    <input type="number" id="cid" name="customer_id" value="1" min="1" required>
+                    <button type="submit">Xem giỏ</button>
+                </form>
+            </li>
+            <li><a href="{% url 'staff_list' %}">👥 Danh sách nhân viên</a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>API các service (trực tiếp)</h2>
+        <ul>
+            <li><a href="http://localhost:8001/customers/" target="_blank" rel="noopener">Customer Service</a> — port 8001</li>
+            <li><a href="http://localhost:8002/books/" target="_blank" rel="noopener">Book Service</a> — port 8002</li>
+            <li><a href="http://localhost:8003/carts/" target="_blank" rel="noopener">Cart Service</a> — port 8003</li>
+            <li><a href="http://localhost:8004/staff/" target="_blank" rel="noopener">Staff Service</a> — port 8004</li>
+        </ul>
+        <p class="api-note">Các link trên dùng khi chạy Docker (localhost). Trong Docker network các service gọi nhau qua tên: customer-service:8000, book-service:8000, …</p>
+    </section>
+    <script>
+        document.getElementById('cartForm').onsubmit = function() {
+            var id = document.getElementById('cid').value;
+            this.action = '/cart/' + id + '/';
+            return true;
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Success • BookStore System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50: "#FFFBF5", 100: "#FFF3E4", 200: "#FFE6C8" },
+              brand: { 500: "#F59E0B", 600: "#D97706" },
+            },
+            boxShadow: { soft: "0 18px 60px rgba(15, 23, 42, 0.10)" },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-beige-50 via-beige-100 to-white text-slate-900">
+    <header class="sticky top-0 z-30 border-b border-slate-900/5 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <a href="/homepage/" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-amber-600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M7.5 6.5h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M7.5 9.25h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-base sm:text-lg">BookStore</span>
+        </a>
+        <div class="ml-auto hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:flex">
+          <span class="text-slate-500">👤</span>
+          <span class="max-w-[180px] truncate">{{ identifier }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-4 pb-16 pt-10">
+      <div class="rounded-3xl bg-white/80 p-8 shadow-soft ring-1 ring-slate-900/5 backdrop-blur sm:p-10">
+        <div class="flex items-start gap-4">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-200">
+            ✓
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Your order has been placed successfully!</h1>
+            <p class="mt-2 text-sm text-slate-600">We’ve received your order and it’s now being processed.</p>
+          </div>
+        </div>
+
+        <div id="details" class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Order ID</p>
+            <p id="orderId" class="mt-2 text-lg font-semibold">#{{ order_id }}</p>
+          </div>
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Status</p>
+            <p id="status" class="mt-2 text-lg font-semibold">—</p>
+          </div>
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Total</p>
+            <p id="total" class="mt-2 text-lg font-semibold">—</p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <a
+            href="/orders/0/"
+            id="viewOrdersBtn"
+            class="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800"
+          >
+            View Orders
+          </a>
+          <a
+            href="/homepage/#featured"
+            class="inline-flex items-center justify-center rounded-2xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600"
+          >
+            Continue Shopping
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const orderId = Number("{{ order_id }}");
+      function money(n) {
+        const num = Number(n || 0);
+        return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      async function load() {
+        const resp = await fetch(`/api/order/orders/${orderId}/`);
+        if (!resp.ok) return;
+        const data = await resp.json().catch(() => null);
+        if (!data) return;
+        document.getElementById("status").textContent = data.status || "—";
+        document.getElementById("total").textContent = money(data.total_amount);
+        const cid = data.customer_id || 0;
+        document.getElementById("viewOrdersBtn").href = `/orders/${cid}/`;
+      }
+
+      load();
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment • BookStore System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              beige: { 50: "#FFFBF5", 100: "#FFF3E4", 200: "#FFE6C8" },
+              brand: { 500: "#F59E0B", 600: "#D97706" },
+            },
+            boxShadow: { soft: "0 18px 60px rgba(15, 23, 42, 0.10)" },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-beige-50 via-beige-100 to-white text-slate-900">
+    <header class="sticky top-0 z-30 border-b border-slate-900/5 bg-white/75 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <a href="/homepage/" class="flex items-center gap-2 font-semibold tracking-tight">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 text-amber-600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.75 6.25c0-1.105.895-2 2-2h11.5c.552 0 1 .448 1 1V18.5c0 .552-.448 1-1 1H6.75c-1.105 0-2-.895-2-2V6.25Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M7.5 6.5h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M7.5 9.25h8.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6.75 19.5c0-1.105.895-2 2-2H19.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-base sm:text-lg">BookStore</span>
+        </a>
+        <div class="ml-auto hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:flex">
+          <span class="text-slate-500">👤</span>
+          <span class="max-w-[180px] truncate">{{ identifier }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 pt-8">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Step 2</p>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Payment</h1>
+          <p class="mt-2 text-sm text-slate-600">Order #{{ order_id }}</p>
+        </div>
+        <a
+          href="/checkout/{{ customer_id }}/"
+          class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          Back to Checkout
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section class="lg:col-span-7">
+          <div class="rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur">
+            <p class="text-sm font-semibold">Choose payment method</p>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button data-method="COD" class="method-btn rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <p class="text-sm font-semibold">Cash on Delivery (COD)</p>
+                <p class="mt-1 text-sm text-slate-600">Pay when receiving the package.</p>
+              </button>
+              <button data-method="CARD" class="method-btn rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <p class="text-sm font-semibold">Card</p>
+                <p class="mt-1 text-sm text-slate-600">Test payment (simulated).</p>
+              </button>
+              <button data-method="BANK_TRANSFER" class="method-btn rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <p class="text-sm font-semibold">Bank transfer</p>
+                <p class="mt-1 text-sm text-slate-600">Manual transfer (simulated).</p>
+              </button>
+              <button data-method="E_WALLET" class="method-btn rounded-3xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <p class="text-sm font-semibold">E-Wallet</p>
+                <p class="mt-1 text-sm text-slate-600">Momo/ZaloPay (simulated).</p>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="lg:col-span-5">
+          <div class="sticky top-24 rounded-3xl bg-white/80 p-6 shadow-soft ring-1 ring-slate-900/5 backdrop-blur">
+            <p class="text-sm font-semibold">Payment summary</p>
+            <div class="mt-4 space-y-3 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Amount</span>
+                <span id="amount" class="font-semibold text-slate-900">—</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Method</span>
+                <span id="methodLabel" class="font-semibold text-slate-900">COD</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Status</span>
+                <span id="payStatus" class="font-semibold text-slate-900">PENDING</span>
+              </div>
+            </div>
+
+            <button
+              id="payBtn"
+              class="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-md disabled:opacity-50"
+            >
+              Pay Now
+            </button>
+            <p class="mt-3 text-xs text-slate-500">This will create a Payment record, mark it SUCCESS, then move to shipment.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+    <script>
+      const customerId = Number("{{ customer_id }}");
+      const orderId = Number("{{ order_id }}");
+      let selectedMethod = "COD";
+
+      const toast = document.getElementById("toast");
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 1700);
+      }
+      function money(n) {
+        const num = Number(n || 0);
+        return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      async function readError(resp) {
+        const ct = resp.headers.get("content-type") || "";
+        if (ct.includes("application/json")) {
+          const j = await resp.json().catch(() => null);
+          if (j && typeof j === "object") return j.detail || j.message || JSON.stringify(j);
+        }
+        const t = await resp.text().catch(() => "");
+        return t ? t.slice(0, 200) : "Unknown error";
+      }
+
+      function renderMethods() {
+        document.querySelectorAll(".method-btn").forEach((b) => {
+          const isSel = b.dataset.method === selectedMethod;
+          b.classList.toggle("ring-4", isSel);
+          b.classList.toggle("ring-amber-100", isSel);
+          b.classList.toggle("border-amber-400", isSel);
+          b.classList.toggle("bg-amber-50", isSel);
+        });
+        document.getElementById("methodLabel").textContent = selectedMethod;
+      }
+      document.querySelectorAll(".method-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          selectedMethod = b.dataset.method;
+          renderMethods();
+        })
+      );
+      renderMethods();
+
+      async function loadOrderAmount() {
+        const resp = await fetch(`/api/order/orders/${orderId}/`);
+        if (!resp.ok) return;
+        const order = await resp.json().catch(() => null);
+        if (!order) return;
+        document.getElementById("amount").textContent = money(order.total_amount);
+      }
+
+      async function createPayment(amount) {
+        const resp = await fetch(`/api/payment/payments/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: orderId, amount: Number(amount.toFixed(2)), method: selectedMethod, status: "PENDING" }),
+        });
+        if (!resp.ok) throw new Error(await readError(resp));
+        return await resp.json();
+      }
+
+      async function markPaymentSuccess(payment) {
+        const resp = await fetch(`/api/payment/payments/${payment.id}/`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "SUCCESS", provider_ref: `SIM-${Date.now()}` }),
+        });
+        if (!resp.ok) throw new Error(await readError(resp));
+        return await resp.json();
+      }
+
+      async function setOrderPaid(totalAmount) {
+        // best-effort: update order status to PAID
+        await fetch(`/api/order/orders/${orderId}/`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_id: customerId, status: "PAID", total_amount: totalAmount }),
+        }).catch(() => null);
+      }
+
+      document.getElementById("payBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("payBtn");
+        btn.disabled = true;
+        try {
+          const oResp = await fetch(`/api/order/orders/${orderId}/`);
+          if (!oResp.ok) throw new Error(await readError(oResp));
+          const order = await oResp.json();
+          const amount = Number(order.total_amount || 0);
+          document.getElementById("payStatus").textContent = "PENDING";
+          showToast("Creating payment…");
+          const p = await createPayment(amount);
+          showToast("Processing…");
+          const ok = await markPaymentSuccess(p);
+          document.getElementById("payStatus").textContent = ok.status || "SUCCESS";
+          await setOrderPaid(order.total_amount);
+          window.location.href = `/shipment/${customerId}/${orderId}/`;
+        } catch (e) {
+          showToast(e?.message ? e.message : "Payment failed");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      loadOrderAmount();
+    </script>
+  </body>
+</html>
+
